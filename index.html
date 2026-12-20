@@ -1,0 +1,1250 @@
+```html
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DEPT. OF BORAHAE · Секретное дело Вари</title>
+  <!-- Google Fonts: Montserrat & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --bg-dark: #090612;
+      --purple-main: #8b5cf6;
+      --pink-accent: #e879f9;
+      --gold-accent: #fbbf24;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      overflow-x: hidden;
+      background-color: #f8fafc;
+      transition: background-color 0.6s ease;
+    }
+
+    body.dark-mode {
+      background-color: var(--bg-dark);
+      color: #f8fafc;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Montserrat', 'Manrope', sans-serif;
+    }
+
+    /* Animated dark purple ambient background for Stages 1-4 */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.28) 0%, transparent 45%),
+        radial-gradient(circle at 85% 75%, rgba(232, 121, 249, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.08) 0%, transparent 55%),
+        #090612;
+    }
+
+    body.dark-mode .ambient-bg {
+      opacity: 1;
+    }
+
+    /* Glassmorphism card */
+    .glass-card {
+      background: rgba(24, 16, 42, 0.68);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(139, 92, 246, 0.32);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Screen visibility transitions */
+    .stage {
+      display: none;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      position: relative;
+      z-index: 10;
+    }
+
+    .stage.active {
+      display: flex;
+    }
+
+    .stage.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Blinking urgent badge & REC dot */
+    @keyframes blinkPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.96); }
+    }
+    .blink-urgent {
+      animation: blinkPulse 1.15s infinite ease-in-out;
+    }
+
+    /* Typing indicator dots */
+    @keyframes typingBounce {
+      0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+      30% { transform: translateY(-5px); opacity: 1; }
+    }
+    .typing-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background-color: #c4b5fd;
+      animation: typingBounce 1.2s infinite ease-in-out;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.16s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.32s; }
+
+    /* Message pop-in */
+    @keyframes msgPop {
+      0% { opacity: 0; transform: translateY(10px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-pop {
+      animation: msgPop 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Gradient text */
+    .text-grad {
+      background: linear-gradient(135deg, #c4b5fd 0%, #e879f9 50%, #fbbf24 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Primary neon purple button */
+    .btn-borahae {
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 55%, #e879f9 100%);
+      box-shadow: 0 10px 28px rgba(139, 92, 246, 0.42);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-borahae:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 14px 34px rgba(232, 121, 249, 0.45);
+    }
+    .btn-borahae:active {
+      transform: scale(0.97);
+    }
+
+    /* Reel slide ken burns / pop */
+    @keyframes reelFloat {
+      0%, 100% { transform: scale(1) translateY(0); }
+      50% { transform: scale(1.06) translateY(-6px); }
+    }
+    .reel-emoji {
+      animation: reelFloat 2.8s infinite ease-in-out;
+      filter: drop-shadow(0 10px 24px rgba(232, 121, 249, 0.35));
+    }
+
+    /* Subtle scanlines for CAM view */
+    .scanlines {
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(255, 255, 255, 0.03) 0px,
+        rgba(255, 255, 255, 0.03) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    }
+
+    /* Coupon activated stamp */
+    .coupon-card {
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, background 0.28s ease;
+    }
+    .coupon-card:active {
+      transform: scale(0.97);
+    }
+    .coupon-card.activated {
+      border-color: rgba(251, 191, 36, 0.75);
+      background: linear-gradient(145deg, rgba(139, 92, 246, 0.28), rgba(251, 191, 36, 0.14));
+    }
+
+    /* Confetti canvas overlay */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.4); border-radius: 99px; }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 1000;
+      opacity: 0;
+      transition: transform 0.3s ease, opacity 0.3s ease;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen">
+
+  <!-- Ambient dark background for Stages 1-4 -->
+  <div class="ambient-bg" aria-hidden="true"></div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Floating Toast (replaces alert) -->
+  <div id="toast" class="px-5 py-3 rounded-2xl bg-slate-900/95 border border-purple-400/50 text-white text-sm font-semibold shadow-2xl whitespace-nowrap">
+    Скопировано!
+  </div>
+
+  <!-- Main Mobile-First Wrapper -->
+  <main class="w-full max-w-[460px] min-h-screen mx-auto flex flex-col justify-center px-4 py-6 sm:py-10">
+
+    <!-- =========================================================
+         STAGE 0: WHITE CORPORATE PARODY NOTICE
+    ========================================================== -->
+    <section id="stage-0" class="stage active visible flex-col w-full">
+      <div class="w-full bg-white text-slate-900 rounded-3xl border border-slate-200 shadow-xl overflow-hidden">
+        <!-- Official Header -->
+        <div class="px-5 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center font-display font-black text-xs tracking-tighter">
+              DB
+            </div>
+            <div>
+              <div class="text-[11px] font-display font-extrabold tracking-widest text-slate-900 uppercase">
+                DEPT. OF BORAHAE · SEOUL
+              </div>
+              <div class="text-[10px] text-slate-500 font-medium">
+                Отдел особо важных праздничных расследований
+              </div>
+            </div>
+          </div>
+          <span class="blink-urgent px-2.5 py-1 rounded-full bg-red-600 text-white text-[10px] font-display font-extrabold tracking-wider uppercase shadow-sm">
+            СРОЧНО
+          </span>
+        </div>
+
+        <!-- Body -->
+        <div class="p-6">
+          <div class="text-[11px] font-mono text-slate-400 mb-1.5">
+            ДЕЛО № 0613-VARYA-2026 · ДОСТУП: ОГРАНИЧЕН
+          </div>
+          <h1 class="text-2xl sm:text-[26px] font-display font-black text-slate-900 leading-tight mb-4">
+            Уведомление для гражданки Вари
+          </h1>
+          <p class="text-sm text-slate-600 leading-relaxed mb-5">
+            В ходе плановой проверки праздничного реестра зафиксированы <strong class="text-slate-900">3 критических нарушения</strong>. Требуется немедленное ознакомление с материалами дела.
+          </p>
+
+          <!-- Charge Sheet -->
+          <div class="space-y-3 mb-6">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+              <span class="w-6 h-6 shrink-0 rounded-full bg-red-100 text-red-700 font-display font-extrabold text-xs flex items-center justify-center">1</span>
+              <div class="text-xs sm:text-sm text-slate-700 leading-snug">
+                <strong class="text-slate-900 block mb-0.5">+1 год взросления</strong>
+                Несанкционированное повышение уровня мудрости, стиля и красоты ровно на один год.
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+              <span class="w-6 h-6 shrink-0 rounded-full bg-red-100 text-red-700 font-display font-extrabold text-xs flex items-center justify-center">2</span>
+              <div class="text-xs sm:text-sm text-slate-700 leading-snug">
+                <strong class="text-slate-900 block mb-0.5">Подозрительная близость к титулу Worldwide Handsome</strong>
+                Представители Ким Сокджина уже направили запрос на сравнение харизмы в зеркале.
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+              <span class="w-6 h-6 shrink-0 rounded-full bg-red-100 text-red-700 font-display font-extrabold text-xs flex items-center justify-center">3</span>
+              <div class="text-xs sm:text-sm text-slate-700 leading-snug">
+                <strong class="text-slate-900 block mb-0.5">Превышен лимит харизмы под ARIRANG</strong>
+                Счётчик обаяния зашкаливает с момента выхода альбома и не поддаётся охлаждению.
+              </div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col gap-3 relative">
+            <button
+              id="btn-open-case"
+              class="btn-borahae w-full py-3.5 px-5 rounded-2xl text-white font-display font-bold text-sm sm:text-base cursor-pointer"
+            >
+              Открыть материалы дела →
+            </button>
+
+            <div id="runaway-wrap" class="flex justify-center items-center min-h-[46px] relative">
+              <button
+                id="btn-runaway"
+                class="py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 font-semibold text-xs sm:text-sm border border-slate-200 transition-all duration-200 cursor-pointer"
+              >
+                Не, мне лень, закрыть
+              </button>
+            </div>
+            <p id="runaway-caption" class="text-center text-xs font-bold text-purple-700 min-h-[18px] transition-opacity duration-300"></p>
+          </div>
+        </div>
+
+        <!-- Disclaimer Footer -->
+        <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 text-center">
+          <p class="text-[10px] text-slate-400 leading-tight">
+            Шуточная фанатская пародия ко дню рождения. Не имеет никакого отношения к HYBE, BIGHIT MUSIC или участникам BTS.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 1: DARK PURPLE GLASSMORPHIC MESSENGER
+    ========================================================== -->
+    <section id="stage-1" class="stage flex-col w-full">
+      <div class="glass-card rounded-3xl overflow-hidden flex flex-col w-full max-h-[86vh]">
+        <!-- Chat Header -->
+        <div class="px-4 py-3.5 border-b border-purple-400/20 bg-purple-950/40 flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-purple-500 via-fuchsia-500 to-amber-400 flex items-center justify-center font-display font-black text-white text-sm shadow-lg">
+              7+1
+            </div>
+            <div>
+              <h2 class="text-sm sm:text-base font-display font-extrabold text-white leading-tight">
+                Секретный чат (7+1)
+              </h2>
+              <div class="text-[11px] text-purple-300 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 inline-block"></span>
+                <span id="chat-status">онлайн · защищено Borahae</span>
+              </div>
+            </div>
+          </div>
+          <span class="text-[10px] font-mono text-purple-200/70 bg-purple-500/20 px-2 py-1 rounded-lg border border-purple-400/20">
+            ЭТАП 1/4
+          </span>
+        </div>
+
+        <!-- Messages Feed -->
+        <div id="chat-feed" class="flex-1 overflow-y-auto p-4 space-y-3 min-h-[300px] max-h-[52vh]">
+          <!-- Messages injected by JS -->
+        </div>
+
+        <!-- Typing indicator row -->
+        <div id="typing-bar" class="px-4 pb-2 hidden items-center gap-2 text-xs text-purple-300">
+          <div class="px-3 py-2 rounded-2xl bg-white/10 inline-flex items-center gap-1">
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+            <span class="typing-dot"></span>
+          </div>
+          <span id="typing-name" class="text-[11px] opacity-80">печатает...</span>
+        </div>
+
+        <!-- Reply Choices Area -->
+        <div id="chat-actions" class="p-3.5 border-t border-purple-400/20 bg-black/25 space-y-2 hidden">
+          <!-- Buttons injected by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 2: BTS MEME QUIZ (5 QUESTIONS)
+    ========================================================== -->
+    <section id="stage-2" class="stage flex-col w-full">
+      <div class="glass-card rounded-3xl p-5 sm:p-6 w-full">
+        <!-- Top Status Bar -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <div class="text-[10px] font-mono tracking-widest uppercase text-purple-300/80">
+              Проверка статуса АРМИ · ЭТАП 2/4
+            </div>
+            <h2 class="text-lg font-display font-extrabold text-white">
+              Мемный допрос Вари
+            </h2>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-[10px] text-amber-300/80 uppercase font-bold">Borahae</div>
+            <div id="quiz-score" class="text-xl font-display font-black text-amber-400 leading-none">
+              0
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden mb-5">
+          <div id="quiz-progress" class="h-full bg-gradient-to-r from-purple-500 via-fuchsia-500 to-amber-400 transition-all duration-500" style="width: 20%;"></div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="quiz-body">
+          <div id="quiz-q-meta" class="text-xs font-bold text-fuchsia-300 mb-1.5">Вопрос 1 из 5</div>
+          <h3 id="quiz-q-text" class="text-base sm:text-lg font-display font-bold text-white leading-snug mb-4"></h3>
+          <div id="quiz-options" class="space-y-2.5"></div>
+          <div id="quiz-feedback" class="hidden mt-4 p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed border"></div>
+          <button
+            id="btn-quiz-next"
+            class="hidden btn-borahae w-full mt-4 py-3 px-5 rounded-2xl text-white font-display font-bold text-sm cursor-pointer"
+          >
+            Следующий вопрос →
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 3: SECRET VIDEO / BUILT-IN PARODY REEL PLAYER
+    ========================================================== -->
+    <section id="stage-3" class="stage flex-col w-full">
+      <div class="glass-card rounded-3xl p-4 sm:p-5 w-full">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <div class="text-[10px] font-mono tracking-widest uppercase text-fuchsia-300">
+              Секретная запись · ЭТАП 3/4
+            </div>
+            <h2 class="text-base sm:text-lg font-display font-extrabold text-white">
+              Экстренное видео-обращение
+            </h2>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-red-500/20 border border-red-400/40 text-red-300 text-[10px] font-mono flex items-center gap-1.5">
+            <span class="blink-urgent w-2 h-2 rounded-full bg-red-500 inline-block"></span>
+            REC
+          </span>
+        </div>
+
+        <!-- 9:12 Vertical Concert Frame -->
+        <div id="reel-frame" class="relative w-full aspect-[9/12] rounded-2xl overflow-hidden bg-gradient-to-b from-[#1a1033] via-[#0d071b] to-[#05030a] border border-purple-400/35 shadow-2xl flex flex-col justify-between p-4">
+          <div class="scanlines absolute inset-0 pointer-events-none z-10"></div>
+
+          <!-- Real YouTube Container (used only if CONFIG.youtubeVideoId is set) -->
+          <div id="youtube-container" class="hidden absolute inset-0 z-20 bg-black"></div>
+
+          <!-- Built-in Parody Reel UI -->
+          <div id="reel-builtin" class="relative z-10 flex flex-col justify-between h-full">
+            <!-- Top CAM HUD -->
+            <div class="flex items-center justify-between text-[11px] font-mono text-purple-200/80">
+              <span id="reel-cam">CAM 01/06</span>
+              <span class="px-2 py-0.5 rounded bg-black/40 border border-white/10">1080p · BORAHAE-TV</span>
+            </div>
+
+            <!-- Center Slide Content -->
+            <div class="my-auto text-center px-2">
+              <div id="reel-emoji" class="reel-emoji text-6xl sm:text-7xl mb-4 select-none">📡</div>
+              <div id="reel-tag" class="inline-block px-3 py-1 rounded-full bg-purple-500/25 border border-purple-300/30 text-purple-200 text-[11px] font-bold tracking-wide mb-3">
+                ШТАБ · СЕУЛ
+              </div>
+              <h3 id="reel-title" class="text-xl sm:text-2xl font-display font-black text-white leading-tight mb-2.5">
+                Прямое включение
+              </h3>
+              <p id="reel-caption" class="text-xs sm:text-sm text-purple-100/90 leading-relaxed max-w-[310px] mx-auto">
+                Связываемся с секретной студией, чтобы поздравить Варю...
+              </p>
+            </div>
+
+            <!-- Bottom Progress Bar -->
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-purple-200/70 mb-1.5">
+                <span>ПЛЭЙБЭК</span>
+                <span id="reel-timer">00:01</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-white/15 overflow-hidden">
+                <div id="reel-progress" class="h-full bg-gradient-to-r from-purple-400 via-fuchsia-400 to-amber-300 transition-all duration-300" style="width: 16%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div id="reel-controls" class="grid grid-cols-2 gap-2.5 mt-3.5">
+          <button
+            id="btn-reel-play"
+            class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-purple-300/30 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition"
+          >
+            ⏸ Пауза
+          </button>
+          <button
+            id="btn-reel-next"
+            class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-purple-300/30 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition"
+          >
+            Следующий кадр →
+          </button>
+        </div>
+
+        <button
+          id="btn-to-finale"
+          class="btn-borahae w-full mt-3 py-3.5 px-5 rounded-2xl text-white font-display font-bold text-sm cursor-pointer"
+        >
+          Открыть финал и подарки →
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         STAGE 4: FINALE (MAGIC SHOP + COUPONS + HINT)
+    ========================================================== -->
+    <section id="stage-4" class="stage flex-col w-full">
+      <div class="space-y-4 w-full">
+        <!-- Main Letter Card -->
+        <div class="glass-card rounded-3xl p-5 sm:p-6 text-center">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-500/20 border border-purple-300/30 text-purple-200 text-[11px] font-bold mb-3">
+            <span>💜</span> MAGIC SHOP · BORAHAE
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-display font-black text-grad leading-tight mb-3">
+            С днём рождения, Варя!
+          </h2>
+          <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed mb-3">
+            Если этот год вдруг подкинет лишний шум, просто вспомни: у тебя всегда есть свой личный <strong class="text-white">Magic Shop</strong> — место, где ценят твои шутки, берегут твоё настроение и всегда готовы включить любимый трек на полную громкость.
+          </p>
+          <p class="text-xs sm:text-sm text-purple-100/90 leading-relaxed mb-4">
+            Пусть твои мечты сбываются легче, чем Джин выигрывает спор о собственной красоте, а каждый новый день приносит поводы улыбнуться. <strong class="text-fuchsia-300">Borahae!</strong>
+          </p>
+          <div class="inline-block px-4 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs font-display font-bold text-amber-300">
+            — Твой главный соучастник
+          </div>
+        </div>
+
+        <!-- VIP Coupons -->
+        <div class="glass-card rounded-3xl p-5">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm sm:text-base font-display font-extrabold text-white">
+              🎟 VIP-купоны на 2026–2027
+            </h3>
+            <span class="text-[10px] text-purple-300">Нажми, чтобы активировать</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5" id="coupons-grid">
+            <button type="button" class="coupon-card text-left p-3.5 rounded-2xl bg-white/5 border border-purple-400/25 cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-lg">☕🍰</span>
+                <span class="coupon-badge text-[9px] font-mono px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200">ДОСТУПЕН</span>
+              </div>
+              <div class="text-xs sm:text-sm font-display font-bold text-white">Кофе или десерт</div>
+              <div class="text-[11px] text-purple-200/80 mt-0.5">В любое время, когда захочется сладенького и поболтать.</div>
+            </button>
+
+            <button type="button" class="coupon-card text-left p-3.5 rounded-2xl bg-white/5 border border-purple-400/25 cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-lg">🎬💜</span>
+                <span class="coupon-badge text-[9px] font-mono px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200">ДОСТУПЕН</span>
+              </div>
+              <div class="text-xs sm:text-sm font-display font-bold text-white">Ночь BTS / дорамы</div>
+              <div class="text-[11px] text-purple-200/80 mt-0.5">Марафон клипов, Run BTS! или любой дорамы без осуждения.</div>
+            </button>
+
+            <button type="button" class="coupon-card text-left p-3.5 rounded-2xl bg-white/5 border border-purple-400/25 cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-lg">🚨🏃</span>
+                <span class="coupon-badge text-[9px] font-mono px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200">ДОСТУПЕН</span>
+              </div>
+              <div class="text-xs sm:text-sm font-display font-bold text-white">Экстренная эвакуация</div>
+              <div class="text-[11px] text-purple-200/80 mt-0.5">Вытащу тебя из скучной встречи или переключу настроение за 5 минут.</div>
+            </button>
+
+            <button type="button" class="coupon-card text-left p-3.5 rounded-2xl bg-white/5 border border-purple-400/25 cursor-pointer">
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-lg">👑✨</span>
+                <span class="coupon-badge text-[9px] font-mono px-2 py-0.5 rounded-full bg-purple-500/25 text-purple-200">ДОСТУПЕН</span>
+              </div>
+              <div class="text-xs sm:text-sm font-display font-bold text-white">День без споров</div>
+              <div class="text-[11px] text-purple-200/80 mt-0.5">Ты автоматически права во всём. Даже если выберешь пиццу с ананасами.</div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Secret Gift Hint -->
+        <div class="glass-card rounded-3xl p-5 text-center">
+          <button
+            id="btn-reveal-hint"
+            class="btn-borahae w-full py-3.5 px-5 rounded-2xl text-white font-display font-bold text-sm cursor-pointer"
+          >
+            Вскрыть подсказку к подарку 🎁
+          </button>
+
+          <div id="hint-box" class="hidden mt-4 p-4 rounded-2xl bg-amber-400/10 border border-amber-400/40">
+            <div class="text-[11px] uppercase font-bold tracking-wider text-amber-300 mb-1">
+              Секретное кодовое слово
+            </div>
+            <div class="text-2xl font-display font-black tracking-widest text-white mb-3 select-all">
+              ЛАЧИМОЛАЛА
+            </div>
+            <p class="text-xs text-purple-100/85 mb-3">
+              Скажи это слово отправителю в личку (или вслух прямо сейчас) — и получи свой настоящий подарок!
+            </p>
+            <button
+              id="btn-copy-code"
+              class="py-2 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-display font-extrabold text-xs cursor-pointer transition"
+            >
+              📋 Скопировать слово
+            </button>
+          </div>
+        </div>
+
+        <!-- Extra Controls -->
+        <div class="grid grid-cols-2 gap-3 pb-4">
+          <button
+            id="btn-more-confetti"
+            class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-purple-300/30 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition"
+          >
+            🎉 Ещё конфетти
+          </button>
+          <button
+            id="btn-restart"
+            class="py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/15 border border-purple-300/30 text-white font-display font-bold text-xs sm:text-sm cursor-pointer transition"
+          >
+            ↺ Пройти сначала
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================
+     * CONFIGURATION
+     * Если захочешь вставить настоящее видео с YouTube вместо
+     * встроенного слайд-плеера на 3-м этапе — просто впиши
+     * ID видео (например: 'dQw4w9WgXcQ') в поле youtubeVideoId.
+     * =========================================================
+     */
+    const CONFIG = {
+      youtubeVideoId: ''
+    };
+
+    /* ----------------- STATE ----------------- */
+    let currentStage = 0;
+    let runawayCount = 0;
+    let quizIndex = 0;
+    let quizScore = 0;
+    let reelIndex = 0;
+    let reelPlaying = true;
+    let reelTimer = null;
+    let chatTimers = [];
+
+    /* ----------------- HELPERS ----------------- */
+    function showToast(text) {
+      const toast = document.getElementById('toast');
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
+    }
+
+    function copyText(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Кодовое слово «' + text + '» скопировано!');
+      } catch (e) {
+        showToast('Не удалось скопировать — выдели вручную');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function goToStage(num) {
+      // Stop reel autoplay if leaving stage 3
+      if (currentStage === 3 && num !== 3) {
+        stopReelAuto();
+      }
+
+      const prev = document.getElementById('stage-' + currentStage);
+      const next = document.getElementById('stage-' + num);
+
+      if (prev) {
+        prev.classList.remove('visible');
+        setTimeout(() => {
+          prev.classList.remove('active');
+        }, 250);
+      }
+
+      // Toggle white corporate vs dark purple aesthetic
+      if (num === 0) {
+        document.body.classList.remove('dark-mode');
+      } else {
+        document.body.classList.add('dark-mode');
+      }
+
+      setTimeout(() => {
+        currentStage = num;
+        next.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        requestAnimationFrame(() => {
+          next.classList.add('visible');
+        });
+
+        if (num === 1) startChatSequence();
+        if (num === 2) initQuiz();
+        if (num === 3) initReel();
+        if (num === 4) {
+          fireConfetti(160);
+          setTimeout(() => fireConfetti(100), 700);
+        }
+      }, 260);
+    }
+
+    /* ----------------- STAGE 0: RUNAWAY BUTTON ----------------- */
+    const runawayCaptions = [
+      'Куда пошла?! Дело государственной важности!',
+      'Не выйдет, кнопка тоже за твой др!',
+      'Последний шанс... а, уже нет!'
+    ];
+
+    const btnRunaway = document.getElementById('btn-runaway');
+    const runawayCaption = document.getElementById('runaway-caption');
+
+    function dodgeButton(e) {
+      e.preventDefault();
+      if (runawayCount >= 3) return;
+
+      runawayCaption.textContent = runawayCaptions[runawayCount];
+      runawayCount++;
+
+      if (runawayCount < 3) {
+        const offsetX = (Math.random() > 0.5 ? 1 : -1) * (40 + Math.random() * 65);
+        const offsetY = (Math.random() > 0.5 ? 1 : -1) * (10 + Math.random() * 18);
+        btnRunaway.style.transform = `translate(${offsetX}px, ${offsetY}px)`;
+      } else {
+        btnRunaway.style.opacity = '0';
+        btnRunaway.style.transform = 'scale(0.5)';
+        setTimeout(() => {
+          btnRunaway.style.display = 'none';
+        }, 250);
+      }
+    }
+
+    btnRunaway.addEventListener('click', dodgeButton);
+    btnRunaway.addEventListener('touchstart', dodgeButton, { passive: false });
+
+    document.getElementById('btn-open-case').addEventListener('click', () => {
+      goToStage(1);
+    });
+
+    /* ----------------- STAGE 1: SECRET CHAT ----------------- */
+    const chatScript = [
+      {
+        sender: 'Намджун (RM)',
+        avatar: 'RM',
+        color: 'from-indigo-500 to-purple-500',
+        text: 'Так, все в сборе? Повестка дня: у Вари сегодня день рождения. Я проверил список подарков — ничего вроде не сломал… пока.'
+      },
+      {
+        sender: 'Джин',
+        avatar: 'JN',
+        color: 'from-pink-500 to-rose-400',
+        text: 'Напоминаю: я официально Worldwide Handsome с 2017 года, но Варе сегодня разрешаю разделить со мной этот титул.'
+      },
+      {
+        sender: 'Чимин',
+        avatar: 'JM',
+        color: 'from-amber-400 to-orange-400',
+        text: 'Я хотел принести на праздник джем, но Намджун снова сказал «no jams»… В смысле jaemi — веселье! Короче, веселье я всё-таки принёс.'
+      },
+      {
+        sender: 'Юнги & Чонгук',
+        avatar: 'SG',
+        color: 'from-slate-500 to-purple-600',
+        text: 'Спор о меню закрыт: вместо скучного салата заказали карбонару. Хотя Чимин настаивает, что это называется «лачимолала».'
+      },
+      {
+        sender: 'Хосок & Ви',
+        avatar: 'V',
+        color: 'from-fuchsia-500 to-purple-500',
+        text: 'Варя, твоё слово! Выбирай, с чего начнём расследование твоего дня рождения 💜'
+      }
+    ];
+
+    const chatReplies = {
+      ticket: {
+        user: 'А где настоящий билет на Arirang World Tour?!',
+        botSender: 'Штаб Borahae',
+        botText: 'К сожалению, билеты унесли на расчёт орбиты… Зато мы оставили для тебя кое-что покруче в финале! Сначала докажи, что ты истинная АРМИ.'
+      },
+      rm: {
+        user: 'Передайте Намджуну, чтобы мой подарок не сломал',
+        botSender: 'Намджун (RM)',
+        botText: 'Справедливое замечание! Я держу руки за спиной и передаю коробку самым надёжным способом. Проверим твои знания мемов?'
+      },
+      cake: {
+        user: 'Хватит воды, гоните сюрприз и торт',
+        botSender: 'Джин',
+        botText: 'Обожаю такой деловой подход! Лачимолала уже греется, осталось пройти быстрый квиз-допрос из 5 вопросов.'
+      }
+    };
+
+    function clearChatTimers() {
+      chatTimers.forEach(t => clearTimeout(t));
+      chatTimers = [];
+    }
+
+    function appendChatMessage({ sender, avatar, color, text, isUser = false }) {
+      const feed = document.getElementById('chat-feed');
+      const row = document.createElement('div');
+      row.className = `msg-pop flex items-end gap-2.5 ${isUser ? 'justify-end' : 'justify-start'}`;
+
+      if (isUser) {
+        row.innerHTML = `
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-br-sm bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white text-xs sm:text-sm leading-snug shadow-md">
+            ${text}
+          </div>
+        `;
+      } else {
+        row.innerHTML = `
+          <div class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br ${color} text-white font-display font-extrabold text-[10px] flex items-center justify-center shadow">
+            ${avatar}
+          </div>
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl rounded-bl-sm bg-white/10 border border-white/10 text-purple-50 text-xs sm:text-sm leading-snug">
+            <div class="text-[10px] font-bold text-purple-300 mb-0.5">${sender}</div>
+            ${text}
+          </div>
+        `;
+      }
+
+      feed.appendChild(row);
+      feed.scrollTop = feed.scrollHeight;
+    }
+
+    function startChatSequence() {
+      clearChatTimers();
+      const feed = document.getElementById('chat-feed');
+      const typingBar = document.getElementById('typing-bar');
+      const typingName = document.getElementById('typing-name');
+      const actions = document.getElementById('chat-actions');
+
+      feed.innerHTML = '';
+      actions.innerHTML = '';
+      actions.classList.add('hidden');
+
+      let delay = 250;
+      chatScript.forEach((msg, idx) => {
+        // Show typing
+        const t1 = setTimeout(() => {
+          typingName.textContent = msg.sender + ' печатает...';
+          typingBar.classList.remove('hidden');
+          typingBar.classList.add('flex');
+          feed.scrollTop = feed.scrollHeight;
+        }, delay);
+        chatTimers.push(t1);
+
+        delay += 950;
+        // Show message
+        const t2 = setTimeout(() => {
+          typingBar.classList.add('hidden');
+          typingBar.classList.remove('flex');
+          appendChatMessage(msg);
+
+          if (idx === chatScript.length - 1) {
+            renderChatChoices();
+          }
+        }, delay);
+        chatTimers.push(t2);
+
+        delay += 380;
+      });
+    }
+
+    function renderChatChoices() {
+      const actions = document.getElementById('chat-actions');
+      actions.innerHTML = '';
+      actions.classList.remove('hidden');
+
+      Object.keys(chatReplies).forEach(key => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left py-2.5 px-3.5 rounded-xl bg-purple-500/20 hover:bg-purple-500/35 border border-purple-400/35 text-purple-50 text-xs sm:text-sm font-semibold transition cursor-pointer';
+        btn.textContent = chatReplies[key].user;
+        btn.addEventListener('click', () => handleChatReply(key));
+        actions.appendChild(btn);
+      });
+    }
+
+    function handleChatReply(key) {
+      const chosen = chatReplies[key];
+      const actions = document.getElementById('chat-actions');
+      actions.innerHTML = '';
+
+      appendChatMessage({ isUser: true, text: chosen.user });
+
+      setTimeout(() => {
+        appendChatMessage({
+          sender: chosen.botSender,
+          avatar: '💜',
+          color: 'from-fuchsia-500 to-amber-400',
+          text: chosen.botText
+        });
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'btn-borahae w-full py-3 px-5 rounded-2xl text-white font-display font-bold text-sm cursor-pointer';
+        nextBtn.textContent = 'Пройти мемный квиз →';
+        nextBtn.addEventListener('click', () => goToStage(2));
+        actions.appendChild(nextBtn);
+      }, 450);
+    }
+
+    /* ----------------- STAGE 2: QUIZ ----------------- */
+    const quizQuestions = [
+      {
+        text: 'Run BTS! №41 (февраль 2018): какое слово превратилось в легендарное «лачимолала»?',
+        options: ['Лимонад', 'Карбонара', 'Капучино', 'Макароны'],
+        correct: 1,
+        points: 100,
+        feedback: 'Именно «Карбонара»! С тех пор в любом ресторане этот заказ звучит только по-чимински.'
+      },
+      {
+        text: '2014 год, перелёт в Лос-Анджелес: что на самом деле значит фраза RM «Jimin, you got no jams»?',
+        options: [
+          'В самолёте кончилось варенье',
+          'Чимин забыл палочки дома',
+          'Игра слов: корейское jaemi — «веселье»',
+          'Он перепутал аэропорт'
+        ],
+        correct: 2,
+        points: 100,
+        feedback: 'Верно! Игра слов с корейским jaemi (веселье/интерес) — мем на все времена.'
+      },
+      {
+        text: 'Кто и когда впервые произнёс фразу «Borahae»?',
+        options: [
+          'Ви на 3-м Мастере 13 ноября 2016 года в Сеуле',
+          'Джин на премии MAMA в 2017 году',
+          'Чонгук на концерте в Лос-Анджелесе',
+          'Юнги в прямом эфире на свой день рождения'
+        ],
+        correct: 0,
+        points: 100,
+        feedback: 'Точно! Тэхён подарил нам фиолетовое сердце и целую эпоху на 3rd Muster в Сеуле.'
+      },
+      {
+        text: 'Какой студийный альбом BTS вышел 20 марта 2026 года?',
+        options: ['MAP OF THE SOUL: 8', 'ARIRANG', 'BE: ENCORE', 'WINGS 2026'],
+        correct: 1,
+        points: 100,
+        feedback: 'ARIRANG! Настоящая легенда 2026 года — и твой уровень харизмы под него просто зашкаливает.'
+      },
+      {
+        text: 'Главный вопрос: кто сегодня абсолютная легенда и звезда вечера?',
+        options: ['Варя', 'Варя (в фиолетовом)', 'Однозначно Варя', 'Варя, без вариантов!'],
+        correct: -1, // all correct
+        points: 400,
+        feedback: 'Все 4 ответа верны! +400 очков Borahae лично имениннице!'
+      }
+    ];
+
+    function initQuiz() {
+      quizIndex = 0;
+      quizScore = 0;
+      document.getElementById('quiz-score').textContent = '0';
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const q = quizQuestions[quizIndex];
+      document.getElementById('quiz-q-meta').textContent = `Вопрос ${quizIndex + 1} из ${quizQuestions.length}`;
+      document.getElementById('quiz-q-text').textContent = q.text;
+      document.getElementById('quiz-progress').style.width = `${((quizIndex + 1) / quizQuestions.length) * 100}%`;
+
+      const optionsBox = document.getElementById('quiz-options');
+      const feedbackBox = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('btn-quiz-next');
+
+      optionsBox.innerHTML = '';
+      feedbackBox.classList.add('hidden');
+      nextBtn.classList.add('hidden');
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-left py-3 px-4 rounded-2xl bg-white/10 hover:bg-purple-500/30 border border-purple-300/25 text-white text-xs sm:text-sm font-semibold transition cursor-pointer';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => handleQuizAnswer(i, btn));
+        optionsBox.appendChild(btn);
+      });
+    }
+
+    function handleQuizAnswer(selectedIndex, clickedBtn) {
+      const q = quizQuestions[quizIndex];
+      const allBtns = document.querySelectorAll('#quiz-options button');
+      allBtns.forEach(b => b.disabled = true);
+
+      const isRight = q.correct === -1 || selectedIndex === q.correct;
+      const feedbackBox = document.getElementById('quiz-feedback');
+      const nextBtn = document.getElementById('btn-quiz-next');
+
+      if (isRight) {
+        quizScore += q.points;
+        clickedBtn.classList.remove('bg-white/10', 'border-purple-300/25');
+        clickedBtn.classList.add('bg-emerald-500/30', 'border-emerald-400');
+        feedbackBox.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed border bg-emerald-500/15 border-emerald-400/40 text-emerald-100';
+        feedbackBox.textContent = `✅ +${q.points} очков! ${q.feedback}`;
+      } else {
+        clickedBtn.classList.remove('bg-white/10', 'border-purple-300/25');
+        clickedBtn.classList.add('bg-rose-500/30', 'border-rose-400');
+        if (allBtns[q.correct]) {
+          allBtns[q.correct].classList.remove('bg-white/10');
+          allBtns[q.correct].classList.add('bg-emerald-500/25', 'border-emerald-400');
+        }
+        feedbackBox.className = 'mt-4 p-3.5 rounded-2xl text-xs sm:text-sm leading-relaxed border bg-rose-500/15 border-rose-400/40 text-rose-100';
+        feedbackBox.textContent = `😅 Мимо, но с кем не бывает! ${q.feedback}`;
+      }
+
+      document.getElementById('quiz-score').textContent = String(quizScore);
+      feedbackBox.classList.remove('hidden');
+
+      nextBtn.textContent = quizIndex < quizQuestions.length - 1 ? 'Следующий вопрос →' : 'Смотреть секретное видео →';
+      nextBtn.classList.remove('hidden');
+    }
+
+    document.getElementById('btn-quiz-next').addEventListener('click', () => {
+      if (quizIndex < quizQuestions.length - 1) {
+        quizIndex++;
+        renderQuizQuestion();
+      } else {
+        goToStage(3);
+      }
+    });
+
+    /* ----------------- STAGE 3: PARODY REEL PLAYER ----------------- */
+    const reelSlides = [
+      {
+        emoji: '📡',
+        tag: 'ШТАБ · СЕУЛ',
+        title: 'Секретный эфир запущен',
+        caption: 'Мы пытались записать идеальное поздравление от всей группы, но кое-что пошло не по сценарию...'
+      },
+      {
+        emoji: '📦💥',
+        tag: 'ДУБЛЬ 1 · НАМДЖУН',
+        title: 'Коробка не выжила',
+        caption: 'RM просто хотел подвинуть твой подарок поближе к камере. Коробка сложилась раньше, чем он успел сказать «привет».'
+      },
+      {
+        emoji: '🪞✨',
+        tag: 'ДУБЛЬ 2 · ДЖИН',
+        title: 'Зеркало важнее сценария',
+        caption: 'Сокджин завис у отражения на 12 минут, проверяя, достаточно ли он Worldwide Handsome для твоего праздника.'
+      },
+      {
+        emoji: '🍝🎂',
+        tag: 'ДУБЛЬ 3 · ЧИМИН',
+        title: 'Лачимолала вместо торта',
+        caption: 'Чимин отвечал за сладкий стол, но случайно оформил доставку на шесть порций карбонары.'
+      },
+      {
+        emoji: '🥤🚀',
+        tag: 'ДУБЛЬ 4 · ХОБИ',
+        title: 'I’m your hope!',
+        caption: 'Хосок искал по студии Sprite, поймал космическое вдохновение и улетел прямо с микрофоном.'
+      },
+      {
+        emoji: '💜🎉',
+        tag: 'ФИНАЛЬНЫЙ ПОВОРОТ',
+        title: 'Поэтому поздравляю я!',
+        caption: 'С днём рождения, Варя! Забирай свои тёплые слова, VIP-купоны и подсказку к настоящему подарку!'
+      }
+    ];
+
+    function initReel() {
+      const ytBox = document.getElementById('youtube-container');
+      const builtin = document.getElementById('reel-builtin');
+      const controls = document.getElementById('reel-controls');
+
+      if (CONFIG.youtubeVideoId && CONFIG.youtubeVideoId.trim() !== '') {
+        builtin.classList.add('hidden');
+        controls.classList.add('hidden');
+        ytBox.classList.remove('hidden');
+        ytBox.innerHTML = `
+          <iframe
+            class="w-full h-full border-0"
+            src="https://www.youtube.com/embed/${encodeURIComponent(CONFIG.youtubeVideoId.trim())}?rel=0&playsinline=1"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        `;
+        return;
+      }
+
+      ytBox.classList.add('hidden');
+      builtin.classList.remove('hidden');
+      controls.classList.remove('hidden');
+      reelIndex = 0;
+      reelPlaying = true;
+      renderReelSlide();
+      startReelAuto();
+    }
+
+    function renderReelSlide() {
+      const s = reelSlides[reelIndex];
+      document.getElementById('reel-cam').textContent = `CAM 0${reelIndex + 1}/0${reelSlides.length}`;
+      document.getElementById('reel-emoji').textContent = s.emoji;
+      document.getElementById('reel-tag').textContent = s.tag;
+      document.getElementById('reel-title').textContent = s.title;
+      document.getElementById('reel-caption').textContent = s.caption;
+      document.getElementById('reel-timer').textContent = `00:0${reelIndex + 1}`;
+      document.getElementById('reel-progress').style.width = `${((reelIndex + 1) / reelSlides.length) * 100}%`;
+    }
+
+    function startReelAuto() {
+      stopReelAuto();
+      reelTimer = setInterval(() => {
+        if (!reelPlaying) return;
+        reelIndex = (reelIndex + 1) % reelSlides.length;
+        renderReelSlide();
+      }, 3200);
+    }
+
+    function stopReelAuto() {
+      if (reelTimer) {
+        clearInterval(reelTimer);
+        reelTimer = null;
+      }
+    }
+
+    document.getElementById('btn-reel-play').addEventListener('click', (e) => {
+      reelPlaying = !reelPlaying;
+      e.target.textContent = reelPlaying ? '⏸ Пауза' : '▶ Пуск';
+    });
+
+    document.getElementById('btn-reel-next').addEventListener('click', () => {
+      reelIndex = (reelIndex + 1) % reelSlides.length;
+      renderReelSlide();
+    });
+
+    document.getElementById('btn-to-finale').addEventListener('click', () => {
+      goToStage(4);
+    });
+
+    /* ----------------- STAGE 4: COUPONS, HINT, RESTART ----------------- */
+    document.querySelectorAll('.coupon-card').forEach(card => {
+      card.addEventListener('click', () => {
+        if (card.classList.contains('activated')) return;
+        card.classList.add('activated');
+        const badge = card.querySelector('.coupon-badge');
+        badge.textContent = 'АКТИВИРОВАНО · 2026–2027';
+        badge.classList.remove('bg-purple-500/25', 'text-purple-200');
+        badge.classList.add('bg-amber-400', 'text-slate-900', 'font-bold');
+        fireConfetti(45);
+      });
+    });
+
+    document.getElementById('btn-reveal-hint').addEventListener('click', (e) => {
+      document.getElementById('hint-box').classList.remove('hidden');
+      e.target.classList.add('hidden');
+      fireConfetti(70);
+    });
+
+    document.getElementById('btn-copy-code').addEventListener('click', () => {
+      copyText('ЛАЧИМОЛАЛА');
+    });
+
+    document.getElementById('btn-more-confetti').addEventListener('click', () => {
+      fireConfetti(140);
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      // Reset runaway button
+      runawayCount = 0;
+      btnRunaway.style.display = '';
+      btnRunaway.style.opacity = '1';
+      btnRunaway.style.transform = '';
+      runawayCaption.textContent = '';
+
+      // Reset hint box
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('btn-reveal-hint').classList.remove('hidden');
+
+      goToStage(0);
+    });
+
+    /* ----------------- CONFETTI CANVAS ----------------- */
+    const confettiCanvas = document.getElementById('confetti-canvas');
+    const ctx = confettiCanvas.getContext('2d');
+    let confettiParticles = [];
+    let confettiRAF = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeConfetti);
+    resizeConfetti();
+
+    const confettiColors = ['#8b5cf6', '#e879f9', '#fbbf24', '#ffffff', '#c4b5fd'];
+
+    function fireConfetti(amount = 100) {
+      for (let i = 0; i < amount; i++) {
+        confettiParticles.push({
+          x: confettiCanvas.width * (0.2 + Math.random() * 0.6),
+          y: confettiCanvas.height * 0.25 + (Math.random() - 0.5) * 40,
+          vx: (Math.random() - 0.5) * 12,
+          vy: -(4 + Math.random() * 9),
+          size: 5 + Math.random() * 6,
+          color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+          rotation: Math.random() * Math.PI * 2,
+          vRot: (Math.random() - 0.5) * 0.25,
+          gravity: 0.22 + Math.random() * 0.08,
+          life: 1
+        });
+      }
+      if (!confettiRAF) animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+      confettiParticles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += p.gravity;
+        p.vx *= 0.99;
+        p.rotation += p.vRot;
+        if (p.y > confettiCanvas.height * 0.75) {
+          p.life -= 0.025;
+        }
+
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rotation);
+        ctx.globalAlpha = Math.max(p.life, 0);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        ctx.restore();
+      });
+
+      confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < confettiCanvas.height + 30);
+
+      if (confettiParticles.length > 0) {
+        confettiRAF = requestAnimationFrame(animateConfetti);
+      } else {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiRAF = null;
+      }
+    }
+  </script>
+</body>
+</html>
+```
